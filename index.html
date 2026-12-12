@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transcrição com locutores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b0b0c);--ink:light-dark(#0d0d0e,#f2f2f2);--mute:light-dark(#5d5f63,#a3a5aa);
+  --line:light-dark(#e3e4e6,#26272a);--panel:light-dark(#f6f7f7,#141516);--mint:#b8f5d0;--mint-ink:light-dark(#0d0d0e,#b8f5d0);
+  --head:#0d0d0e;--danger:light-dark(#b42318,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+
+header{background:var(--head);color:#f2f2f2}
+header .in{max-width:1240px;margin:0 auto;padding:28px 20px 26px;display:flex;gap:16px 32px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+header p{margin:8px 0 0;color:#c9cacd;max-width:62ch}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--mint);color:#0d0d0e;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+
+main{max-width:1240px;margin:0 auto;padding:24px 20px 60px;display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+
+.side{display:grid;gap:18px;position:sticky;top:16px}
+@media(max-width:860px){.side{position:static}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:20px;margin-bottom:12px}
+
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;background:var(--bg)}
+.drop:hover,.drop.over{border-color:var(--ink)}
+.drop strong{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.drop span{color:var(--mute);font-size:14px}
+.file{margin-top:10px;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.file b{color:var(--ink);font-weight:600}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:12px 0}
+.or::before,.or::after{content:"";height:1px;background:var(--line);flex:1}
+
+label.f{display:grid;gap:6px;font-size:14px;font-weight:500;margin-top:12px}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px;font-size:16px}
+.chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:15px;min-height:32px}
+.chk input{width:20px;height:20px;accent-color:#0d0d0e}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:9px 16px;font-weight:600;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.btn:hover{border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);width:100%;margin-top:16px;font-size:17px}
+.btn.rec{width:100%}
+.btn.rec.on{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.dot{width:10px;height:10px;border-radius:50%;background:currentColor}
+
+.prog{display:none}
+.prog.show{display:block}
+.bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--mint);border-right:2px solid #0d0d0e;transition:width .25s}
+.steps{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.steps li{display:flex;gap:10px;align-items:center;color:var(--mute)}
+.steps li::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid var(--line);flex:none}
+.steps li.on{color:var(--ink);font-weight:600}
+.steps li.on::before{background:var(--mint);border-color:#0d0d0e}
+.steps li.ok{color:var(--ink)}
+.steps li.ok::before{background:#0d0d0e;border-color:#0d0d0e}
+.pmsg{font-size:14px;margin:0}
+.pmeta{font-size:13px;color:var(--mute);margin:4px 0 0}
+.err{color:var(--danger);font-size:14px;margin:10px 0 0;overflow-wrap:anywhere}
+
+.results{display:grid;gap:18px}
+.empty{border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,40px);background:var(--panel)}
+.empty h2{font-size:clamp(26px,3.4vw,36px);max-width:18ch}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(max-width:600px){.flow{grid-template-columns:minmax(0,1fr)}}
+.flow div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.flow b{display:block;font-family:"Space Grotesk",sans-serif;font-size:18px;margin-bottom:4px}
+.flow p{margin:0;color:var(--mute);font-size:14px}
+.sample{margin-top:22px;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
+.sample small{color:var(--mute)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.toolbar h2{font-size:26px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+audio{width:100%;height:44px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:14px}
+.stats b{color:var(--ink);font-weight:600}
+
+.spk{display:flex;flex-wrap:wrap;gap:10px}
+.spk label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;background:var(--bg)}
+.spk .sw{width:12px;height:12px;border-radius:50%;flex:none}
+.spk input{border:0;background:transparent;font-size:16px;width:13ch;padding:6px 4px;border-radius:6px}
+.spk input:focus{background:var(--panel)}
+.spk em{font-style:normal;color:var(--mute);font-size:13px;padding-right:6px}
+
+.turns{display:grid;gap:4px}
+.turn{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:4px 16px;padding:12px 12px 12px 14px;border-left:4px solid var(--c,#999);border-radius:4px 10px 10px 4px;transition:background .2s}
+.turn.now{background:var(--panel)}
+@media(max-width:600px){.turn{grid-template-columns:minmax(0,1fr)}}
+.who{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.who select{min-height:34px;padding:2px 6px;font-weight:600;color:var(--c);border-color:transparent;background:transparent;font-size:15px;max-width:100%}
+.who select:hover{border-color:var(--line)}
+.who button{border:0;background:none;color:var(--mute);font-size:13px;padding:2px 6px;cursor:pointer;font-variant-numeric:tabular-nums;border-radius:6px}
+.who button:hover{color:var(--ink);text-decoration:underline}
+.txt{margin:0;padding:2px 4px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.txt[contenteditable=true]:hover{background:var(--panel)}
+.txt[contenteditable=true]:focus{background:var(--panel);outline:2px solid var(--line)}
+.live .txt{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.notes{font-size:13px;color:var(--mute);margin:0;padding-left:18px}
+footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div>
+    <h1>Transcrição com locutores</h1>
+    <p>Envie ou grave um áudio e receba o texto com a marcação de tempo e quem falou cada trecho.</p>
+  </div>
+  <span class="badge"><span class="dot"></span>O áudio não sai do seu computador</span>
+</div></header>
+
+<main>
+  <section class="side" aria-label="Configuração">
+    <div class="card">
+      <h2>1. Áudio</h2>
+      <div class="drop" id="drop" role="button" tabindex="0" aria-label="Escolher arquivo de áudio ou vídeo">
+        <strong>Escolher arquivo</strong>
+        <span>ou arraste aqui · MP3, WAV, M4A, OGG, MP4, WEBM…</span>
+      </div>
+      <input type="file" id="file" accept="audio/*,video/*" hidden>
+      <div class="or">ou</div>
+      <button class="btn rec" id="rec" type="button"><span class="dot"></span><span id="recLabel">Gravar pelo microfone</span></button>
+      <div class="file" id="fileInfo" aria-live="polite"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Opções</h2>
+      <label class="f">Idioma
+        <select id="lang"></select>
+      </label>
+      <label class="f">Qualidade
+        <select id="model">
+          <option value="small">Precisa (Whisper small) · recomendada</option>
+          <option value="base">Rápida (Whisper base) · download menor</option>
+        </select>
+      </label>
+      <label class="chk"><input type="checkbox" id="diar" checked> Identificar locutores</label>
+      <label class="f" id="numWrap">Número de locutores
+        <select id="num">
+          <option value="auto">Detectar automaticamente</option>
+        </select>
+      </label>
+      <p class="hint">Se você souber quantas pessoas falam, escolha o número: a separação fica mais certa.</p>
+      <button class="btn primary" id="go" type="button" disabled>Transcrever</button>
+      <p class="err" id="err" role="alert"></p>
+    </div>
+
+    <div class="card prog" id="prog" aria-live="polite">
+      <h2>Progresso</h2>
+      <p class="pmsg" id="pmsg">Preparando…</p>
+      <div class="bar"><i id="pbar"></i></div>
+      <p class="pmeta" id="pmeta"></p>
+      <ol class="steps" id="steps">
+        <li data-s="audio">Ler o áudio</li>
+        <li data-s="load">Baixar os modelos (só na primeira vez)</li>
+        <li data-s="diar">Separar as vozes</li>
+        <li data-s="asr">Transcrever</li>
+      </ol>
+      <button class="btn sm" id="cancel" type="button" style="margin-top:14px">Cancelar</button>
+    </div>
+  </section>
+
+  <section class="results" id="results" aria-label="Resultado">
+    <div class="empty" id="empty">
+      <h2>O texto aparece aqui, separado por quem fala.</h2>
+      <div class="flow">
+        <div><b>Envie</b><p>Um arquivo de áudio ou vídeo, ou grave na hora pelo microfone.</p></div>
+        <div><b>Transcreva</b><p>O modelo Whisper converte a fala em texto e um segundo modelo separa as vozes.</p></div>
+        <div><b>Ajuste</b><p>Dê nome aos locutores, corrija o texto e exporte em TXT, SRT ou VTT.</p></div>
+      </div>
+      <div class="sample" aria-hidden="true">
+        <small>Exemplo de resultado</small>
+        <div class="turn" style="--c:#2f6fed"><div class="who"><b style="color:#2f6fed">Locutor 1</b><span class="pmeta">00:00</span></div><p class="txt">Bom dia, obrigada por participar da entrevista.</p></div>
+        <div class="turn" style="--c:#d9480f"><div class="who"><b style="color:#d9480f">Locutor 2</b><span class="pmeta">00:04</span></div><p class="txt">Bom dia! O prazer é meu.</p></div>
+      </div>
+    </div>
+
+    <div id="out" hidden>
+      <div class="card" style="display:grid;gap:14px">
+        <div class="toolbar">
+          <h2 id="outTitle">Transcrição</h2>
+          <div class="tools">
+            <button class="btn sm" id="copy" type="button">Copiar texto</button>
+            <button class="btn sm" id="dlTxt" type="button">TXT</button>
+            <button class="btn sm" id="dlSrt" type="button">SRT</button>
+            <button class="btn sm" id="dlVtt" type="button">VTT</button>
+            <button class="btn sm" id="clear" type="button">Limpar</button>
+          </div>
+        </div>
+        <audio id="player" controls preload="metadata" hidden></audio>
+        <div class="stats" id="stats"></div>
+        <div>
+          <p class="hint" style="margin:0 0 8px">Locutores: clique no nome para renomear. Para juntar dois, troque o locutor de cada trecho na lista abaixo.</p>
+          <div class="spk" id="spk"></div>
+        </div>
+        <ul class="notes" id="notes"></ul>
+      </div>
+      <div class="turns" id="turns" style="margin-top:18px"></div>
+    </div>
+  </section>
+</main>
+<footer>Usa os modelos abertos Whisper (OpenAI), pyannote e WeSpeaker com a biblioteca Transformers.js. Os modelos são baixados uma vez e ficam guardados no navegador.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="text/plain" id="worker-src">
+const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+let pipeline, AutoProcessor, AutoModel, AutoModelForAudioFrameClassification;
+
+// import dinâmico: se falhar, dá para mostrar o motivo na tela
+async function loadLib() {
+  if (pipeline) return true;
+  try {
+    const lib = await import(LIB);
+    ({ pipeline, AutoProcessor, AutoModel, AutoModelForAudioFrameClassification } = lib);
+    lib.env.allowLocalModels = false;
+    return true;
+  } catch (e) {
+    post({ type: 'liberror', url: LIB, message: (e && e.message) || String(e) });
+    return false;
+  }
+}
+
+const SR = 16000, FR = 50, WIN = 10;
+const PS = [[], [0], [1], [2], [0, 1], [0, 2], [1, 2]];
+let asr = null, asrKey = '', seg = null, emb = null, gpu;
+const dl = new Map();
+
+const post = (o) => self.postMessage(o);
+
+function progressCb(p) {
+  if (!p || !p.file) return;
+  const k = (p.name || '') + '/' + p.file;
+  const f = dl.get(k) || { loaded: 0, total: 0 };
+  if (p.status === 'progress') { f.loaded = p.loaded || 0; f.total = p.total || f.total; }
+  if (p.status === 'done') f.loaded = f.total || f.loaded;
+  dl.set(k, f);
+  let L = 0, T = 0;
+  for (const v of dl.values()) { L += v.loaded; T += v.total; }
+  post({ type: 'download', loaded: L, total: T });
+}
+
+async function detectGpu() {
+  if (gpu) return gpu;
+  gpu = { device: 'wasm', fp16: false };
+  try {
+    if (self.navigator && navigator.gpu) {
+      const a = await navigator.gpu.requestAdapter();
+      if (a) gpu = { device: 'webgpu', fp16: a.features.has('shader-f16') };
+    }
+  } catch (e) {}
+  return gpu;
+}
+
+async function loadAsr(size) {
+  const id = 'onnx-community/whisper-' + size + '_timestamped';
+  const g = await detectGpu();
+  const key = id + '|' + g.device;
+  if (asr && asrKey === key) return;
+  if (asr) { try { await asr.dispose(); } catch (e) {} asr = null; }
+  const wasmOpts = { device: 'wasm', dtype: { encoder_model: 'q8', decoder_model_merged: 'q8' }, progress_callback: progressCb };
+  if (g.device === 'webgpu') {
+    try {
+      asr = await pipeline('automatic-speech-recognition', id, {
+        device: 'webgpu',
+        dtype: g.fp16 ? { encoder_model: 'fp16', decoder_model_merged: 'q4f16' } : { encoder_model: 'fp32', decoder_model_merged: 'q4' },
+        progress_callback: progressCb,
+      });
+      asrKey = key;
+      post({ type: 'device', device: 'webgpu' });
+      return;
+    } catch (e) {
+      gpu = { device: 'wasm', fp16: false };
+      post({ type: 'note', text: 'A placa de vídeo não pôde ser usada, então a transcrição roda no processador (mais lenta).' });
+    }
+  }
+  asr = await pipeline('automatic-speech-recognition', id, wasmOpts);
+  asrKey = id + '|wasm';
+  post({ type: 'device', device: 'wasm' });
+}
+
+async function loadSeg() {
+  if (seg !== null) return;
+  const id = 'onnx-community/pyannote-segmentation-3.0';
+  try {
+    const [processor, model] = await Promise.all([
+      AutoProcessor.from_pretrained(id, { progress_callback: progressCb }),
+      AutoModelForAudioFrameClassification.from_pretrained(id, { device: 'wasm', dtype: 'fp32', progress_callback: progressCb }),
+    ]);
+    seg = { processor, model };
+  } catch (e) {
+    seg = null; // tenta de novo na próxima transcrição
+    post({ type: 'note', text: 'O modelo de separação de vozes não carregou: ' + (e && e.message || e) });
+  }
+}
+
+async function loadEmb() {
+  if (emb !== null) return;
+  const id = 'onnx-community/wespeaker-voxceleb-resnet34-LM';
+  try {
+    const [processor, model] = await Promise.all([
+      AutoProcessor.from_pretrained(id, { progress_callback: progressCb }),
+      AutoModel.from_pretrained(id, { device: 'wasm', dtype: 'fp32', progress_callback: progressCb }),
+    ]);
+    emb = { processor, model };
+  } catch (e) {
+    emb = null;
+    post({ type: 'note', text: 'O modelo de reconhecimento de voz dos locutores não carregou: ' + (e && e.message || e) });
+  }
+}
+
+function padTo(a, n) { const o = new Float32Array(n); o.set(a); return o; }
+
+async function segmentWindows(audio, nF) {
+  const cls = new Int8Array(nF);
+  const W = WIN * SR;
+  const nW = Math.ceil(audio.length / W);
+  for (let i = 0; i < nW; i++) {
+    const w = i * W;
+    const sub = audio.subarray(w, Math.min(w + W, audio.length));
+    const x = sub.length < W ? padTo(sub, W) : sub;
+    const inputs = await seg.processor(x);
+    const { logits } = await seg.model(inputs);
+    const res = seg.processor.post_process_speaker_diarization(logits, x.length)[0];
+    for (const r of res) {
+      const a = Math.max(0, Math.floor((i * WIN + r.start) * FR));
+      const b = Math.min(nF, Math.ceil((i * WIN + r.end) * FR));
+      for (let f = a; f < b; f++) cls[f] = r.id;
+    }
+    post({ type: 'progress', value: (i + 1) / nW });
+  }
+  return cls;
+}
+
+async function segmentWhole(audio, nF) {
+  const inputs = await seg.processor(audio);
+  const { logits } = await seg.model(inputs);
+  const res = seg.processor.post_process_speaker_diarization(logits, audio.length)[0];
+  const spk = new Int16Array(nF).fill(-1);
+  for (const r of res) {
+    if (!r.id) continue;
+    const a = Math.max(0, Math.floor(r.start * FR)), b = Math.min(nF, Math.ceil(r.end * FR));
+    for (let f = a; f < b; f++) spk[f] = PS[r.id][0];
+  }
+  return spk;
+}
+
+async function embedAll(audio, cls, nF) {
+  const per = WIN * FR, nW = Math.ceil(nF / per), items = [];
+  for (let w = 0; w < nW; w++) {
+    for (let s = 0; s < 3; s++) {
+      const ranges = []; let total = 0, a = -1;
+      const f0 = w * per, f1 = Math.min(nF, f0 + per);
+      for (let f = f0; f <= f1; f++) {
+        const on = f < f1 && cls[f] === s + 1;
+        if (on && a < 0) a = f;
+        if (!on && a >= 0) { ranges.push([a, f]); total += f - a; a = -1; }
+      }
+      if (total < 0.6 * FR) continue;
+      const buf = new Float32Array(Math.round(total * SR / FR));
+      let o = 0;
+      for (const [x, y] of ranges) {
+        const piece = audio.subarray(Math.round(x * SR / FR), Math.round(y * SR / FR));
+        buf.set(piece.subarray(0, buf.length - o), o); o += piece.length;
+        if (o >= buf.length) break;
+      }
+      const inputs = await emb.processor(buf);
+      const out = await emb.model(inputs);
+      const t = out.embeddings || out.embedding || Object.values(out)[0];
+      const v = Float32Array.from(t.data);
+      let n = 0; for (const z of v) n += z * z; n = Math.sqrt(n) || 1;
+      for (let k = 0; k < v.length; k++) v[k] /= n;
+      items.push({ w, s, v, dur: total / FR });
+    }
+    post({ type: 'progress', value: (w + 1) / nW });
+  }
+  return items;
+}
+
+// Agrupamento hierárquico por centróide (distância euclidiana entre embeddings normalizados)
+function cluster(items, K, TH = 0.7) {
+  const plain = agglomerate(items, K, TH);
+  if (!K) return plain;
+  // Com número fixo, um ruído isolado pode ocupar a vaga de uma pessoa e juntar duas vozes.
+  // Procura um corte com K grupos grandes e bem distintos; se não houver, mantém o corte simples.
+  const total = items.reduce((s, it) => s + it.dur, 0), minDur = Math.max(4, total * 0.03);
+  const dist = (a, b) => Math.sqrt(a.reduce((s, x, k) => s + (x - b[k]) ** 2, 0));
+  if (plain.every((c) => c.dur >= minDur)) return plain;
+  for (let k = K + 1; k <= Math.min(items.length, K + 10); k++) {
+    const groups = agglomerate(items, k, TH);
+    const big = groups.filter((c) => c.dur >= minDur);
+    if (big.length > K) break;
+    if (big.length === K && big.every((x, i) => big.every((y, j) => i === j || dist(x.c, y.c) > TH))) return absorb(big, groups.filter((c) => c.dur < minDur), dist);
+  }
+  return plain;
+}
+
+function absorb(big, small, dist) {
+  for (const sc of small) {
+    let best = big[0], bd = Infinity;
+    for (const bc of big) { const z = dist(sc.c, bc.c); if (z < bd) { bd = z; best = bc; } }
+    best.m = best.m.concat(sc.m); best.dur += sc.dur;
+  }
+  return big;
+}
+
+function agglomerate(items, K, TH) {
+  const n = items.length;
+  if (!n) return [];
+  const d = items[0].v.length;
+  const C = items.map((it) => ({ sum: Float64Array.from(it.v), n: 1, dur: it.dur, m: [it] }));
+  const cen = (c) => { const o = new Float64Array(d); for (let k = 0; k < d; k++) o[k] = c.sum[k] / c.n; return o; };
+  let cents = C.map(cen);
+  const dist = (a, b) => { let s = 0; for (let k = 0; k < d; k++) { const z = a[k] - b[k]; s += z * z; } return Math.sqrt(s); };
+  let alive = C.map(() => true), count = n;
+  const D = Array.from({ length: n }, () => new Float64Array(n));
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) D[i][j] = D[j][i] = dist(cents[i], cents[j]);
+  while (count > 1) {
+    let bi = -1, bj = -1, bd = Infinity;
+    for (let i = 0; i < n; i++) if (alive[i]) for (let j = i + 1; j < n; j++) if (alive[j] && D[i][j] < bd) { bd = D[i][j]; bi = i; bj = j; }
+    if (K ? count <= K : bd > TH) break;
+    const A = C[bi], B = C[bj];
+    for (let k = 0; k < d; k++) A.sum[k] += B.sum[k];
+    A.n += B.n; A.dur += B.dur; A.m = A.m.concat(B.m);
+    alive[bj] = false; count--;
+    cents[bi] = cen(A);
+    for (let j = 0; j < n; j++) if (alive[j] && j !== bi) D[bi][j] = D[j][bi] = dist(cents[bi], cents[j]);
+  }
+  let out = [];
+  for (let i = 0; i < n; i++) if (alive[i]) out.push({ c: cents[i], dur: C[i].dur, m: C[i].m });
+  if (!K && out.length > 1) {
+    // grupos com muito pouca fala costumam ser ruído: junta com o mais parecido
+    const total = out.reduce((s, c) => s + c.dur, 0);
+    const minDur = Math.max(4, total * 0.03);
+    const big = out.filter((c) => c.dur >= minDur), small = out.filter((c) => c.dur < minDur);
+    if (big.length) out = absorb(big, small, dist);
+  }
+  return out;
+}
+
+function buildSpeakerTrack(cls, nF, labels) {
+  const per = WIN * FR, spk = new Int16Array(nF);
+  for (let f = 0; f < nF; f++) {
+    const c = cls[f];
+    if (!c) { spk[f] = -1; continue; }
+    const w = Math.floor(f / per);
+    let lab = -2;
+    for (const s of PS[c]) { const l = labels.get(w * 3 + s); if (l !== undefined) { lab = l; break; } }
+    spk[f] = lab;
+  }
+  // trechos de fala sem rótulo recebem o locutor mais próximo no tempo
+  const near = new Int16Array(nF).fill(-1), dist = new Int32Array(nF).fill(1e9);
+  let last = -1, lf = -1e9;
+  for (let f = 0; f < nF; f++) { if (spk[f] >= 0) { last = spk[f]; lf = f; } else if (last >= 0) { near[f] = last; dist[f] = f - lf; } }
+  last = -1; lf = 1e9;
+  for (let f = nF - 1; f >= 0; f--) { if (spk[f] >= 0) { last = spk[f]; lf = f; } else if (last >= 0 && lf - f < dist[f]) { near[f] = last; dist[f] = lf - f; } }
+  for (let f = 0; f < nF; f++) if (spk[f] === -2) spk[f] = near[f] >= 0 ? near[f] : 0;
+  return spk;
+}
+
+function planChunks(speech, nF) {
+  const MAXF = 29 * FR, MINF = 12 * FR, out = [];
+  let t = 0, prevEnd = 0;
+  while (t < nF) {
+    while (t < nF && !speech[t]) t++;
+    if (t >= nF) break;
+    const start = t > prevEnd ? Math.max(prevEnd, t - Math.round(0.4 * FR)) : t;
+    let end;
+    if (start + MAXF >= nF) end = nF;
+    else {
+      let best = -1, bestLen = 0, run = -1;
+      for (let f = start + MINF; f < start + MAXF; f++) {
+        if (!speech[f]) { if (run < 0) run = f; const len = f - run + 1; if (len >= bestLen) { bestLen = len; best = run + Math.floor(len / 2); } }
+        else run = -1;
+      }
+      end = best > 0 && bestLen >= 3 ? best : start + MAXF;
+    }
+    out.push([start, end]);
+    prevEnd = end; t = end;
+  }
+  return out;
+}
+
+const HALLU = /amara\.org|legendas? (pela|por) comunidade|obrigad[oa] por assistir|inscreva-se no canal|legendado por/i;
+
+async function run(msg) {
+  const { audio, language, size, diarize } = msg;
+  const want = msg.numSpeakers === 'auto' ? 0 : Number(msg.numSpeakers);
+  const nF = Math.ceil(audio.length / SR * FR);
+  const notes = [];
+  const useDiar = diarize && want !== 1;
+
+  post({ type: 'stage', stage: 'load' });
+  dl.clear();
+  if (!(await loadLib())) return;
+  await loadSeg();
+  if (useDiar) await loadEmb();
+  await loadAsr(size);
+
+  // 1) separação de vozes
+  post({ type: 'stage', stage: 'diar' });
+  let spk = null, speech;
+  if (seg) {
+    const cls = await segmentWindows(audio, nF);
+    speech = new Uint8Array(nF); for (let f = 0; f < nF; f++) speech[f] = cls[f] ? 1 : 0;
+    if (useDiar && emb) {
+      post({ type: 'stage', stage: 'diar', sub: 'Comparando as vozes' });
+      const items = await embedAll(audio, cls, nF);
+      const groups = cluster(items, want);
+      const firstSeen = groups.map((g) => Math.min(...g.m.map((it) => it.w * 3 + it.s)));
+      const order = groups.map((g, i) => i).sort((a, b) => firstSeen[a] - firstSeen[b]);
+      const labels = new Map();
+      order.forEach((gi, rank) => { for (const it of groups[gi].m) labels.set(it.w * 3 + it.s, rank); });
+      spk = buildSpeakerTrack(cls, nF, labels);
+    } else if (useDiar) {
+      if (audio.length / SR <= 600) {
+        spk = await segmentWhole(audio, nF);
+        notes.push('Separação simplificada: no máximo 3 locutores.');
+      } else notes.push('Não foi possível separar os locutores neste áudio.');
+    }
+  } else {
+    speech = new Uint8Array(nF).fill(1);
+    if (diarize) notes.push('Não foi possível separar os locutores; o texto saiu sem essa marcação.');
+  }
+  if (!spk) { spk = new Int16Array(nF); for (let f = 0; f < nF; f++) spk[f] = speech[f] ? 0 : -1; }
+
+  const speakerFor = (s, e) => {
+    const a = Math.max(0, Math.min(nF - 1, Math.floor(s * FR)));
+    const b = Math.max(a + 1, Math.min(nF, Math.ceil(e * FR)));
+    const cnt = new Map();
+    for (let f = a; f < b; f++) if (spk[f] >= 0) cnt.set(spk[f], (cnt.get(spk[f]) || 0) + 1);
+    if (cnt.size) return [...cnt.entries()].sort((x, y) => y[1] - x[1])[0][0];
+    const mid = Math.floor((a + b) / 2);
+    for (let r = 1; r < 10 * FR; r++) {
+      if (mid - r >= 0 && spk[mid - r] >= 0) return spk[mid - r];
+      if (mid + r < nF && spk[mid + r] >= 0) return spk[mid + r];
+    }
+    return 0;
+  };
+
+  // 2) transcrição em trechos cortados nos silêncios
+  post({ type: 'stage', stage: 'asr' });
+  const chunks = planChunks(speech, nF);
+  const totalF = chunks.reduce((s, [a, b]) => s + b - a, 0) || 1;
+  let doneF = 0;
+  const all = [];
+  for (const [a, b] of chunks) {
+    const off = a / FR;
+    const sub = audio.slice(Math.round(a * SR / FR), Math.round(b * SR / FR));
+    const opts = { return_timestamps: 'word', task: 'transcribe' };
+    opts.language = language;
+    let out;
+    try { out = await asr(sub, opts); }
+    catch (e) {
+      const o2 = { ...opts }; delete o2.return_timestamps; o2.return_timestamps = true;
+      out = await asr(sub, o2);
+    }
+    const text = (out.text || '').trim();
+    if (!(text.length < 90 && HALLU.test(text))) {
+      const ws = out.chunks || [{ text: out.text, timestamp: [0, (b - a) / FR] }];
+      const words = [];
+      for (let i = 0; i < ws.length; i++) {
+        const w = ws[i];
+        let s = w.timestamp && w.timestamp[0] != null ? w.timestamp[0] : 0;
+        let e = w.timestamp && w.timestamp[1] != null ? w.timestamp[1] : (ws[i + 1] && ws[i + 1].timestamp ? ws[i + 1].timestamp[0] : (b - a) / FR);
+        s += off; e += off;
+        if (e < s) e = s;
+        if (!w.text || !w.text.trim()) continue;
+        words.push({ t: w.text, s: +s.toFixed(2), e: +e.toFixed(2), sp: speakerFor(s, e) });
+      }
+      all.push(...words);
+      post({ type: 'partial', words });
+    }
+    doneF += b - a;
+    post({ type: 'progress', value: doneF / totalF, at: b / FR });
+  }
+  post({ type: 'result', words: all, notes });
+}
+
+self.onmessage = async (ev) => {
+  try { await run(ev.data); }
+  catch (e) { post({ type: 'error', message: (e && e.message) || String(e) }); }
+};
+</script>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const SR = 16000;
+const COLORS = ['#2f6fed', '#d9480f', '#2b8a3e', '#ae3ec9', '#0b7285', '#c2255c', '#5f3dc4', '#8f6b00', '#1971c2', '#e8590c'];
+const LANGS = [['pt','Português'],['en','Inglês'],['es','Espanhol'],['fr','Francês'],['it','Italiano'],['de','Alemão'],['nl','Holandês'],['ru','Russo'],['ja','Japonês'],['zh','Chinês'],['ko','Coreano'],['ar','Árabe'],['hi','Hindi'],['tr','Turco'],['pl','Polonês'],['uk','Ucraniano'],['ca','Catalão'],['gl','Galego']];
+const STORE = 'transcricao-locutores-v1';
+
+const st = { src: null, url: null, name: '', duration: 0, words: [], turns: [], speakers: [], running: false, worker: null, t0: 0, notes: [], device: '' };
+
+// ---------- opções ----------
+$('#lang').innerHTML = LANGS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+$('#num').innerHTML += [1,2,3,4,5,6,7,8].map((n) => `<option value="${n}">${n} ${n === 1 ? 'locutor' : 'locutores'}</option>`).join('');
+try {
+  const p = JSON.parse(localStorage.getItem(STORE + '-opts') || '{}');
+  if (LANGS.some(([v]) => v === p.lang)) $('#lang').value = p.lang;
+  if (p.model) $('#model').value = p.model;
+  if (p.diar === false) $('#diar').checked = false;
+} catch (e) {}
+const saveOpts = () => { try { localStorage.setItem(STORE + '-opts', JSON.stringify({ lang: $('#lang').value, model: $('#model').value, diar: $('#diar').checked })); } catch (e) {} };
+['#lang', '#model', '#diar'].forEach((s) => $(s).addEventListener('change', saveOpts));
+const syncDiar = () => { $('#numWrap').style.display = $('#diar').checked ? '' : 'none'; };
+$('#diar').addEventListener('change', syncDiar); syncDiar();
+
+// ---------- utilidades ----------
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = (n, l = 2) => String(Math.floor(n)).padStart(l, '0');
+function clock(t) { t = Math.max(0, t || 0); const h = t / 3600, m = (t % 3600) / 60, s = t % 60; return (h >= 1 ? pad(h) + ':' : '') + pad(m) + ':' + pad(s); }
+function stamp(t, sep) { t = Math.max(0, t || 0); const ms = Math.round(t * 1000); return pad(ms / 3600000) + ':' + pad((ms % 3600000) / 60000) + ':' + pad((ms % 60000) / 1000) + sep + pad(ms % 1000, 3); }
+function mb(b) { return (b / 1048576).toFixed(b > 104857600 ? 0 : 1).replace('.', ',') + ' MB'; }
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+function err(m) { $('#err').textContent = m || ''; }
+
+// ---------- entrada de áudio ----------
+async function decode(blob) {
+  const buf = await blob.arrayBuffer();
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx();
+  let ab;
+  try { ab = await new Promise((res, rej) => { const p = ctx.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); }); }
+  finally { try { ctx.close(); } catch (e) {} }
+  const len = Math.max(1, Math.ceil(ab.duration * SR));
+  const off = new OfflineAudioContext(1, len, SR);
+  const src = off.createBufferSource(); src.buffer = ab; src.connect(off.destination); src.start();
+  const r = await off.startRendering();
+  return r.getChannelData(0);
+}
+
+let loadId = 0;
+async function setSource(blob, name) {
+  err('');
+  const id = ++loadId;
+  st.src = null; $('#go').disabled = true;
+  $('#fileInfo').innerHTML = `Lendo <b>${esc(name)}</b>…`;
+  try {
+    const audio = await decode(blob);
+    if (id !== loadId) return;
+    const prev = st.src;
+    st.src = { audio, name, duration: audio.length / SR, url: URL.createObjectURL(blob) };
+    if (prev && prev.url !== st.url) URL.revokeObjectURL(prev.url);
+    $('#fileInfo').innerHTML = `<b>${esc(name)}</b> · ${clock(st.src.duration)} · ${mb(blob.size)}`;
+    $('#go').disabled = st.running;
+    // transcrição recuperada: reconecta o áudio se for o mesmo arquivo
+    if (!st.running && !st.url && st.turns.length && name === st.name && Math.abs(st.src.duration - st.duration) < 0.5) { st.url = st.src.url; render(false); }
+  } catch (e) {
+    if (id !== loadId) return;
+    $('#fileInfo').textContent = '';
+    err('Não consegui ler esse arquivo. Tente outro formato, como MP3 ou WAV.');
+  }
+}
+
+const drop = $('#drop'), fileIn = $('#file');
+drop.addEventListener('click', () => fileIn.click());
+drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+fileIn.addEventListener('change', () => { const f = fileIn.files[0]; if (f) setSource(f, f.name); fileIn.value = ''; });
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) setSource(f, f.name); });
+
+// gravação
+let rec = null, recChunks = [], recTimer = 0, recStart = 0;
+$('#rec').addEventListener('click', async () => {
+  if (rec && rec.state === 'recording') { rec.stop(); return; }
+  err('');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { err('Este navegador não permite gravar aqui. Grave no celular e envie o arquivo.'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { err('O microfone foi bloqueado. Libere o acesso no ícone ao lado do endereço, ou envie um arquivo.'); return; }
+  recChunks = [];
+  rec = new MediaRecorder(stream);
+  rec.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => {
+    stream.getTracks().forEach((t) => t.stop());
+    clearInterval(recTimer);
+    $('#rec').classList.remove('on'); $('#recLabel').textContent = 'Gravar pelo microfone';
+    const type = rec.mimeType || 'audio/webm';
+    const blob = new Blob(recChunks, { type });
+    const d = new Date();
+    setSource(blob, `gravacao-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}h${pad(d.getMinutes())}.${type.includes('mp4') ? 'm4a' : 'webm'}`);
+  };
+  rec.start(1000);
+  recStart = Date.now();
+  $('#rec').classList.add('on');
+  const tick = () => { $('#recLabel').textContent = 'Parar gravação · ' + clock((Date.now() - recStart) / 1000); };
+  tick(); recTimer = setInterval(tick, 500);
+});
+
+// ---------- worker ----------
+function makeWorker() {
+  const src = $('#worker-src').textContent;
+  const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  const w = new Worker(url); // clássico: o do tipo module não inicia quando a página é aberta como arquivo
+  w.onmessage = onWorker;
+  w.onerror = (e) => { fail('O processo de transcrição não pôde ser iniciado. Tente no Chrome ou no Edge atualizados, sem pré-visualização.' + (e && e.message ? ' (' + e.message + ')' : '')); };
+  return w;
+}
+
+const STEPS = ['audio', 'load', 'diar', 'asr'];
+let curStage = 'audio', stageT0 = 0;
+function setStage(s, sub) {
+  curStage = s; stageT0 = performance.now();
+  const i = STEPS.indexOf(s);
+  document.querySelectorAll('#steps li').forEach((li, j) => { li.className = j < i ? 'ok' : j === i ? 'on' : ''; });
+  const msgs = { audio: 'Lendo o áudio…', load: 'Carregando os modelos…', diar: sub || 'Separando as vozes…', asr: 'Transcrevendo…' };
+  $('#pmsg').textContent = msgs[s];
+  setBar(0); $('#pmeta').textContent = '';
+}
+function setBar(v) { $('#pbar').style.width = Math.round(Math.max(0, Math.min(1, v)) * 100) + '%'; }
+
+function onWorker(ev) {
+  const m = ev.data;
+  if (m.type === 'stage') setStage(m.stage, m.sub);
+  else if (m.type === 'download') {
+    if (m.total > 0) { setBar(m.loaded / m.total); $('#pmeta').textContent = `${mb(m.loaded)} de ${mb(m.total)} · fica guardado para as próximas vezes`; }
+  } else if (m.type === 'device') { st.device = m.device; }
+  else if (m.type === 'liberror') fail(`Não foi possível baixar a biblioteca de transcrição. Abra ${m.url} neste navegador: se não aparecer código, a rede ou um bloqueador está impedindo o acesso. Se aparecer, baixe este app e abra o arquivo direto no Chrome ou no Edge, fora de pré-visualizações. (Detalhe: ${m.message})`);
+  else if (m.type === 'note') { st.notes.push(m.text); }
+  else if (m.type === 'progress') {
+    setBar(m.value);
+    const el = (performance.now() - stageT0) / 1000;
+    let meta = Math.round(m.value * 100) + '%';
+    if (curStage === 'asr' && m.value > 0.04 && m.value < 1) meta += ' · faltam cerca de ' + clock(el / m.value - el);
+    if (curStage === 'asr' && st.device) meta += st.device === 'webgpu' ? ' · usando a placa de vídeo' : ' · usando o processador';
+    $('#pmeta').textContent = meta;
+  } else if (m.type === 'partial') {
+    st.words.push(...m.words);
+    st.turns = buildTurns(st.words); render(true);
+  } else if (m.type === 'result') {
+    st.words = m.words; st.notes.push(...(m.notes || []));
+    st.turns = buildTurns(st.words);
+    finish();
+  } else if (m.type === 'error') fail('Algo deu errado: ' + m.message);
+}
+
+$('#go').addEventListener('click', start);
+function start() {
+  if (!st.src || st.running) return;
+  if (st.turns.length && (st.turns.some((t) => t.edited) || st.speakers.some((s) => s.name !== 'Locutor ' + (s.id + 1))) && !confirm('Transcrever de novo apaga as correções e os nomes da transcrição atual. Continuar?')) return;
+  err('');
+  if (st.url && st.url !== st.src.url) URL.revokeObjectURL(st.url);
+  Object.assign(st, { name: st.src.name, duration: st.src.duration, url: st.src.url });
+  st.running = true; st.words = []; st.turns = []; st.speakers = []; st.notes = []; st.t0 = performance.now();
+  $('#go').disabled = true; $('#prog').classList.add('show');
+  $('#empty').hidden = true; $('#out').hidden = false;
+  $('#outTitle').textContent = 'Transcrevendo…';
+  render(true);
+  setStage('audio');
+  if (!st.worker) { try { st.worker = makeWorker(); } catch (e) { fail('Este navegador não consegue rodar a transcrição. Use o Chrome ou o Edge atualizados.'); return; } }
+  const audio = st.src.audio.slice();
+  st.worker.postMessage({ audio, language: $('#lang').value, size: $('#model').value, diarize: $('#diar').checked, numSpeakers: $('#diar').checked ? $('#num').value : '1' }, [audio.buffer]);
+}
+
+$('#cancel').addEventListener('click', () => {
+  if (st.worker) { st.worker.terminate(); st.worker = null; }
+  st.running = false; $('#prog').classList.remove('show'); $('#go').disabled = !st.src;
+  if (st.words.length) { st.turns = buildTurns(st.words); finish(true); } else { $('#out').hidden = true; $('#empty').hidden = false; }
+  toast('Transcrição cancelada');
+});
+
+function fail(msg) {
+  st.running = false;
+  if (st.worker) { st.worker.terminate(); st.worker = null; }
+  $('#prog').classList.remove('show'); $('#go').disabled = !st.src;
+  err(msg);
+  if (!st.words.length) { $('#out').hidden = true; $('#empty').hidden = false; }
+}
+
+function finish(partial) {
+  st.running = false;
+  $('#prog').classList.remove('show'); $('#go').disabled = !st.src;
+  const secs = (performance.now() - st.t0) / 1000;
+  if (!partial) st.notes.unshift(`Concluído em ${clock(secs)}${st.device === 'webgpu' ? ' usando a placa de vídeo' : st.device ? ' usando o processador' : ''}.`);
+  if (!st.turns.length) st.notes.push('Nenhuma fala foi reconhecida nesse áudio.');
+  render(false); save();
+  if (!partial) toast('Transcrição pronta');
+}
+
+// ---------- turnos ----------
+function buildTurns(words) {
+  const w = words.map((x) => ({ ...x }));
+  // suaviza palavras soltas atribuídas a outro locutor no meio de uma fala
+  for (let i = 1; i < w.length - 1; i++) {
+    if (w[i].sp !== w[i - 1].sp && w[i - 1].sp === w[i + 1].sp && w[i].e - w[i].s < 0.6) w[i].sp = w[i - 1].sp;
+  }
+  const turns = [];
+  for (const x of w) {
+    const last = turns[turns.length - 1];
+    const gap = last ? x.s - last.e : 0;
+    const endSentence = last && /[.!?…]["”']?$/.test(last.text.trim());
+    if (!last || last.sp !== x.sp || gap > 3 || (gap > 1.2 && endSentence) || (last.e - last.s > 90 && endSentence)) {
+      turns.push({ sp: x.sp, s: x.s, e: x.e, text: x.t.trim(), words: [x], edited: false });
+    } else {
+      last.text = (last.text + x.t).replace(/\s+/g, ' ');
+      last.e = Math.max(last.e, x.e); last.words.push(x);
+    }
+  }
+  return turns;
+}
+
+function ensureSpeakers() {
+  const ids = [...new Set(st.turns.map((t) => t.sp))];
+  for (const id of ids) if (!st.speakers.find((s) => s.id === id)) st.speakers.push({ id, name: 'Locutor ' + (id + 1), color: COLORS[id % COLORS.length] });
+  st.speakers.sort((a, b) => a.id - b.id);
+}
+const spkOf = (id) => st.speakers.find((s) => s.id === id) || { id, name: 'Locutor ' + (id + 1), color: COLORS[id % COLORS.length] };
+
+function render(live) {
+  ensureSpeakers();
+  const showSpk = $('#diar').checked || st.speakers.length > 1;
+  const used = new Set(st.turns.map((t) => t.sp));
+  const opts = (sel) => st.speakers.filter((s) => used.has(s.id) || s.id === sel).map((s) => `<option value="${s.id}"${s.id === sel ? ' selected' : ''}>${esc(s.name)}</option>`).join('') + (live ? '' : '<option value="new">+ Novo locutor</option>');
+  $('#turns').classList.toggle('live', !!live);
+  $('#turns').innerHTML = st.turns.map((t, i) => {
+    const sp = spkOf(t.sp);
+    const who = showSpk ? (live ? `<b style="color:${sp.color}">${esc(sp.name)}</b>` : `<select data-i="${i}" aria-label="Locutor do trecho" style="--c:${sp.color}">${opts(t.sp)}</select>`) : '';
+    return `<div class="turn" data-i="${i}" style="--c:${showSpk ? sp.color : 'var(--line)'}"><div class="who">${who}<button type="button" data-seek="${t.s}" title="Ouvir a partir daqui">${clock(t.s)}</button></div><p class="txt" data-i="${i}" ${live ? '' : 'contenteditable="true" spellcheck="true"'}>${esc(t.text)}</p></div>`;
+  }).join('');
+  if (!live) {
+    $('#outTitle').textContent = st.name ? st.name.replace(/\.[^.]+$/, '') : 'Transcrição';
+    const counts = {};
+    for (const t of st.turns) counts[t.sp] = (counts[t.sp] || 0) + (t.e - t.s);
+    $('#spk').innerHTML = showSpk ? st.speakers.filter((s) => used.has(s.id)).map((s) => `<label><span class="sw" style="background:${s.color}"></span><input value="${esc(s.name)}" data-id="${s.id}" aria-label="Nome do locutor"><em>${clock(counts[s.id] || 0)}</em></label>`).join('') : '<span class="hint" style="margin:0">Identificação de locutores desligada.</span>';
+    const nWords = st.turns.reduce((n, t) => n + t.text.split(/\s+/).filter(Boolean).length, 0);
+    $('#stats').innerHTML = `<span>Duração <b>${clock(st.duration)}</b></span><span>Palavras <b>${nWords.toLocaleString('pt-BR')}</b></span>${showSpk ? `<span>Locutores <b>${used.size}</b></span>` : ''}<span>Trechos <b>${st.turns.length}</b></span>`;
+    $('#notes').innerHTML = st.notes.map((n) => `<li>${esc(n)}</li>`).join('');
+    const pl = $('#player');
+    if (st.url) { if (pl.dataset.src !== st.url) { pl.src = st.url; pl.dataset.src = st.url; } pl.hidden = false; } else pl.hidden = true;
+  }
+  if (live) { const last = $('#turns').lastElementChild; if (last && $('#turns').dataset.follow !== '0') last.scrollIntoView({ block: 'nearest' }); }
+}
+
+// edição
+$('#turns').addEventListener('input', (e) => {
+  const p = e.target.closest('.txt'); if (!p) return;
+  const t = st.turns[+p.dataset.i]; if (!t) return;
+  t.text = p.innerText.replace(/\s+\n/g, '\n').trim(); t.edited = true; saveSoon();
+});
+$('#turns').addEventListener('change', (e) => {
+  const s = e.target.closest('select[data-i]'); if (!s) return;
+  const t = st.turns[+s.dataset.i];
+  if (s.value === 'new') {
+    const id = Math.max(-1, ...st.speakers.map((x) => x.id)) + 1;
+    st.speakers.push({ id, name: 'Locutor ' + (id + 1), color: COLORS[id % COLORS.length] });
+    t.sp = id;
+  } else t.sp = +s.value;
+  render(false); save();
+});
+$('#turns').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-seek]'); if (!b) return;
+  const pl = $('#player'); if (pl.hidden) return;
+  pl.currentTime = +b.dataset.seek; pl.play().catch(() => {});
+});
+$('#spk').addEventListener('input', (e) => {
+  const i = e.target.closest('input[data-id]'); if (!i) return;
+  const s = st.speakers.find((x) => x.id === +i.dataset.id); if (!s) return;
+  s.name = i.value || 'Locutor ' + (s.id + 1);
+  document.querySelectorAll(`#turns select option[value="${s.id}"]`).forEach((o) => { o.textContent = s.name; });
+  saveSoon();
+});
+$('#player').addEventListener('timeupdate', () => {
+  const t = $('#player').currentTime;
+  const i = st.turns.findIndex((x, k) => t >= x.s - 0.05 && t < (st.turns[k + 1] ? st.turns[k + 1].s : x.e + 1));
+  document.querySelectorAll('.turn.now').forEach((el) => { if (+el.dataset.i !== i) el.classList.remove('now'); });
+  const el = document.querySelector(`.turn[data-i="${i}"]`);
+  if (el && !el.classList.contains('now')) { el.classList.add('now'); if (!$('#player').paused) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+});
+
+// ---------- exportar ----------
+const nameOf = (t) => spkOf(t.sp).name;
+const withSpk = () => $('#diar').checked || st.speakers.length > 1;
+function toTxt() {
+  return st.turns.map((t) => `[${clock(t.s)}] ${withSpk() ? nameOf(t) + ': ' : ''}${t.text}`).join('\n\n') + '\n';
+}
+function cues() {
+  const out = [];
+  for (const t of st.turns) {
+    let ws;
+    if (!t.edited && t.words.length) ws = t.words.map((w) => ({ t: w.t.trim(), s: w.s, e: w.e }));
+    else {
+      const parts = t.text.split(/\s+/).filter(Boolean), total = parts.reduce((n, p) => n + p.length + 1, 0) || 1;
+      let acc = 0; const dur = Math.max(0.5, t.e - t.s);
+      ws = parts.map((p) => { const s = t.s + dur * acc / total; acc += p.length + 1; return { t: p, s, e: t.s + dur * acc / total }; });
+    }
+    let cur = null;
+    for (const w of ws) {
+      if (!cur || (cur.text + ' ' + w.t).length > 84 || w.e - cur.s > 6 || /[.!?…]$/.test(cur.text) && cur.text.length > 30) {
+        if (cur) out.push(cur);
+        cur = { s: w.s, e: w.e, text: w.t, sp: t.sp };
+      } else { cur.text += ' ' + w.t; cur.e = w.e; }
+    }
+    if (cur) out.push(cur);
+  }
+  for (let i = 0; i < out.length; i++) { if (out[i].e - out[i].s < 0.8) out[i].e = out[i].s + 0.8; if (out[i + 1] && out[i].e > out[i + 1].s) out[i].e = Math.max(out[i].s + 0.1, out[i + 1].s); }
+  return out;
+}
+function wrap(text) {
+  if (text.length <= 42) return text;
+  const mid = text.length / 2; let best = -1;
+  for (let i = 0; i < text.length; i++) if (text[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+  return best < 0 ? text : text.slice(0, best) + '\n' + text.slice(best + 1);
+}
+function toSrt() {
+  return cues().map((c, i) => `${i + 1}\n${stamp(c.s, ',')} --> ${stamp(c.e, ',')}\n${wrap((withSpk() ? '[' + spkOf(c.sp).name + '] ' : '') + c.text)}\n`).join('\n');
+}
+function toVtt() {
+  return 'WEBVTT\n\n' + cues().map((c) => `${stamp(c.s, '.')} --> ${stamp(c.e, '.')}\n${withSpk() ? '<v ' + spkOf(c.sp).name.replace(/[<>]/g, '') + '>' : ''}${wrap(c.text)}\n`).join('\n');
+}
+function download(text, ext, type) {
+  const base = (st.name || 'transcricao').replace(/\.[^.]+$/, '');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([ext === 'txt' ? '﻿' + text : text], { type: type + ';charset=utf-8' }));
+  a.download = base + '.' + ext;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+$('#dlTxt').addEventListener('click', () => download(toTxt(), 'txt', 'text/plain'));
+$('#dlSrt').addEventListener('click', () => download(toSrt(), 'srt', 'application/x-subrip'));
+$('#dlVtt').addEventListener('click', () => download(toVtt(), 'vtt', 'text/vtt'));
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(toTxt()); toast('Texto copiado'); }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = toTxt(); document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('Texto copiado'); } catch (e2) { toast('Não consegui copiar'); }
+    ta.remove();
+  }
+});
+$('#clear').addEventListener('click', () => {
+  st.turns = []; st.words = []; st.speakers = []; st.notes = [];
+  try { localStorage.removeItem(STORE); } catch (e) {}
+  $('#out').hidden = true; $('#empty').hidden = false;
+});
+
+// ---------- guardar no navegador ----------
+let saveH = 0;
+function saveSoon() { clearTimeout(saveH); saveH = setTimeout(save, 600); }
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify({ name: st.name, duration: st.duration, turns: st.turns, speakers: st.speakers, diar: $('#diar').checked, saved: Date.now() })); } catch (e) {}
+}
+try {
+  const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (d && d.turns && d.turns.length) {
+    Object.assign(st, { name: d.name || '', duration: d.duration || 0, turns: d.turns, speakers: d.speakers || [] });
+    st.notes = ['Esta é a última transcrição que você fez. Para ouvir o áudio junto, envie o arquivo de novo.'];
+    $('#empty').hidden = true; $('#out').hidden = false; render(false);
+  }
+} catch (e) {}
+
+window.addEventListener('beforeunload', (e) => { if (st.running) { e.preventDefault(); e.returnValue = ''; } });
+if (!window.Worker) err('Este navegador é antigo demais para a transcrição. Use o Chrome, o Edge ou o Firefox atualizados.');
+}
+</script>
+</body>
+</html>
